@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bat-Adviento para Leo 🦇</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #161821;
+      --card-hover: #1f2230;
+      --yellow: #ffd60a;
+      --yellow-dark: #cca800;
+      --text: #f5f5f5;
+      --muted: #9ca3af;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(#1f2230 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 60px;
+    }
+    header {
+      text-align: center;
+      max-width: 760px;
+      margin-bottom: 22px;
+    }
+    .bat-badge {
+      display: inline-block;
+      background: var(--yellow);
+      color: #000;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      padding: 6px 12px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    h1 {
+      font-family: 'Press Start 2P', monospace;
+      color: var(--yellow);
+      font-size: clamp(16px, 4vw, 24px);
+      line-height: 1.5;
+      text-shadow: 0 3px 0 #7a6200;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #e5e7eb;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .subtitle span { color: var(--yellow); }
+    .welcome-banner {
+      background: #14161f;
+      border: 2px solid var(--yellow);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #f3f4f6;
+      box-shadow: 0 6px 24px rgba(255, 214, 10, 0.12);
+    }
+    .stats {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 820px;
+    }
+    .door {
+      aspect-ratio: 1 / 1;
+      background: var(--card);
+      border: 2px solid #2d3142;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .door.available {
+      border-color: var(--yellow);
+      box-shadow: 0 0 14px rgba(255, 214, 10, 0.22);
+    }
+    .door.available:hover {
+      transform: translateY(-4px);
+      background: var(--card-hover);
+    }
+    .door.completed {
+      border-color: var(--green);
+      background: #12211a;
+    }
+    .door.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .door-num {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 20px;
+      color: var(--yellow);
+    }
+    .door.completed .door-num { color: var(--green); }
+    .door.locked .door-num { color: var(--muted); }
+    .door-tag {
+      margin-top: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tag-done { color: var(--green); }
+    .tag-open { color: var(--yellow); }
+    .tag-lock { color: var(--muted); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal {
+      background: #14161f;
+      border: 2px solid var(--yellow);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      position: relative;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    }
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: #262938;
+      color: #fff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 14px;
+      color: var(--yellow);
+      margin-bottom: 6px;
+      padding-right: 36px;
+      line-height: 1.4;
+    }
+    .modal-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .btn {
+      background: var(--yellow);
+      color: #000;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.1s, background 0.1s;
+    }
+    .btn:hover { background: #ffe03d; }
+    .btn:active { transform: scale(0.97); }
+    .btn-sec {
+      background: #262938;
+      color: #fff;
+    }
+    .btn-sec:hover { background: #32364a; }
+
+    /* Game styles */
+    .word-boxes {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+    .letter-slot {
+      width: 32px;
+      height: 38px;
+      border-bottom: 3px solid var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 16px;
+      color: #fff;
+    }
+    .keyboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .key-btn {
+      width: 32px;
+      height: 36px;
+      background: #232736;
+      color: #fff;
+      border: 1px solid #383e54;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .key-btn:disabled { opacity: 0.3; cursor: default; }
+    .key-btn.ok { background: var(--green); color: #000; opacity: 1; }
+    .key-btn.bad { background: var(--red); color: #fff; opacity: 0.4; }
+
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .mem-card {
+      aspect-ratio: 1;
+      background: #232736;
+      border: 2px solid var(--yellow);
+      border-radius: 8px;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mem-card.flipped { background: #161821; }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .diff-cell {
+      aspect-ratio: 1;
+      background: #232736;
+      border-radius: 8px;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid #353a4f;
+    }
+    .diff-cell:hover { border-color: var(--yellow); }
+
+    .simon-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 240px;
+      margin: 16px auto;
+    }
+    .simon-pad {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      opacity: 0.55;
+      cursor: pointer;
+      border: 3px solid rgba(255,255,255,0.15);
+      transition: opacity 0.1s, transform 0.1s;
+    }
+    .simon-pad.lit { opacity: 1; transform: scale(1.05); box-shadow: 0 0 20px #fff; }
+
+    .whac-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 280px;
+      margin: 14px auto;
+    }
+    .whac-hole {
+      aspect-ratio: 1;
+      background: #232736;
+      border: 2px solid #383e54;
+      border-radius: 12px;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .seq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 250px;
+      margin: 14px auto;
+    }
+    .seq-btn {
+      aspect-ratio: 1;
+      background: #232736;
+      border: 2px solid var(--yellow);
+      color: var(--yellow);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .seq-btn.done { background: var(--green); color: #000; border-color: var(--green); }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rps-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .reward-box {
+      background: #1c202e;
+      border: 2px solid var(--yellow);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .reward-word {
+      font-family: 'Press Start 2P', monospace;
+      color: var(--yellow);
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    .reward-def {
+      font-style: italic;
+      color: #fde68a;
+      font-size: 13px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .reward-msg {
+      color: #fff;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+    .music-card {
+      background: #11131a;
+      border: 1px solid #383e54;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .music-links {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    /* Admin / Test Bar */
+    .admin-bar {
+      margin-top: 34px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0.45;
+      transition: opacity 0.2s;
+    }
+    .admin-bar:hover { opacity: 1; }
+    .admin-btn {
+      background: #1c1f2b;
+      color: var(--muted);
+      border: 1px solid #2e3244;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
