@@ -6,79 +6,165 @@
   <title>Bat-Adviento para Leo 🦇</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bg:#0b0c10; --card:#161821; --card-hover:#1f2230; --yellow:#ffd60a; --text:#f5f5f5; --muted:#9ca3af; --green:#22c55e; --red:#ef4444; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); background-image:radial-gradient(#1f2230 1px, transparent 1px); background-size:20px 20px; color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:20px 14px 60px; }
-    .top-box { text-align:center; max-width:760px; margin-bottom:22px; }
-    .bat-badge { display:inline-block; background:var(--yellow); color:#000; font-family:'Press Start 2P',monospace; font-size:10px; padding:6px 12px; border-radius:4px; margin-bottom:12px; letter-spacing:1px; }
-    h1 { font-family:'Press Start 2P',monospace; color:var(--yellow); font-size:clamp(16px,4vw,24px); line-height:1.5; text-shadow:0 3px 0 #7a6200; margin-bottom:10px; }
-    .subtitle { color:#e5e7eb; font-size:15px; font-weight:600; }
-    .subtitle span { color:var(--yellow); }
-    .welcome-banner { background:#14161f; border:2px solid var(--yellow); border-radius:14px; padding:16px 18px; margin-top:16px; font-size:14px; line-height:1.6; color:#f3f4f6; box-shadow:0 6px 24px rgba(255,214,10,0.12); }
-    .stats { margin-top:14px; font-size:13px; color:var(--muted); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr)); gap:14px; width:100%; max-width:820px; }
-    .door { aspect-ratio:1/1; background:var(--card); border:2px solid #2d3142; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; transition:transform 0.15s,border-color 0.15s,background 0.15s; user-select:none; }
-    .door.available { border-color:var(--yellow); box-shadow:0 0 14px rgba(255,214,10,0.22); }
-    .door.available:hover { transform:translateY(-4px); background:var(--card-hover); }
-    .door.completed { border-color:var(--green); background:#12211a; }
-    .door.locked { opacity:0.55; cursor:not-allowed; }
-    .door-num { font-family:'Press Start 2P',monospace; font-size:20px; color:var(--yellow); }
-    .door.completed .door-num { color:var(--green); }
-    .door.locked .door-num { color:var(--muted); }
-    .door-tag { margin-top:8px; font-size:10px; font-weight:800; text-transform:uppercase; }
-    .tag-done { color:var(--green); } .tag-open { color:var(--yellow); } .tag-lock { color:var(--muted); }
-    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.85); display:none; align-items:center; justify-content:center; padding:16px; z-index:100; }
-    .modal-backdrop.active { display:flex; }
-    .modal { background:#14161f; border:2px solid var(--yellow); border-radius:16px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto; padding:22px; position:relative; }
-    .close-btn { position:absolute; top:14px; right:14px; background:#262938; color:#fff; border:none; width:32px; height:32px; border-radius:8px; font-size:18px; cursor:pointer; }
-    .modal-title { font-family:'Press Start 2P',monospace; font-size:14px; color:var(--yellow); margin-bottom:6px; padding-right:36px; line-height:1.4; }
-    .modal-sub { font-size:13px; color:var(--muted); margin-bottom:16px; }
-    .btn { background:var(--yellow); color:#000; border:none; padding:10px 16px; border-radius:8px; font-weight:800; font-size:14px; cursor:pointer; text-decoration:none; display:inline-block; }
-    .btn:hover { background:#ffe03d; }
-    .btn-sec { background:#262938; color:#fff; }
-    .word-boxes { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:16px 0; }
-    .letter-slot { width:32px; height:38px; border-bottom:3px solid var(--yellow); display:flex; align-items:center; justify-content:center; font-family:'Press Start 2P',monospace; font-size:16px; color:#fff; }
-    .keyboard { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:12px; }
-    .key-btn { width:32px; height:36px; background:#232736; color:#fff; border:1px solid #383e54; border-radius:6px; font-weight:700; cursor:pointer; }
-    .key-btn:disabled { opacity:0.3; }
-    .key-btn.ok { background:var(--green); color:#000; opacity:1; }
-    .key-btn.bad { background:var(--red); color:#fff; opacity:0.4; }
-    .mem-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0; }
-    .mem-card { aspect-ratio:1; background:#232736; border:2px solid var(--yellow); border-radius:8px; font-size:26px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-    .mem-card.flipped { background:#161821; }
-    .diff-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:14px 0; }
-    .diff-cell { aspect-ratio:1; background:#232736; border-radius:8px; font-size:24px; display:flex; align-items:center; justify-content:center; cursor:pointer; border:1px solid #353a4f; }
-    .simon-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:240px; margin:16px auto; }
-    .simon-pad { aspect-ratio:1; border-radius:14px; opacity:0.55; cursor:pointer; border:3px solid rgba(255,255,255,0.15); }
-    .simon-pad.lit { opacity:1; transform:scale(1.05); box-shadow:0 0 20px #fff; }
-    .whac-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:280px; margin:14px auto; }
-    .whac-hole { aspect-ratio:1; background:#232736; border:2px solid #383e54; border-radius:12px; font-size:32px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-    .seq-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:250px; margin:14px auto; }
-    .seq-btn { aspect-ratio:1; background:#232736; border:2px solid var(--yellow); color:var(--yellow); font-family:'Press Start 2P',monospace; font-size:18px; border-radius:10px; cursor:pointer; }
-    .seq-btn.done { background:var(--green); color:#000; border-color:var(--green); }
-    .quiz-opts { display:flex; flex-direction:column; gap:8px; }
-    .rps-btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
-    .reward-box { background:#1c202e; border:2px solid var(--yellow); border-radius:12px; padding:18px; margin-top:10px; text-align:center; }
-    .reward-word { font-family:'Press Start 2P',monospace; color:var(--yellow); font-size:15px; margin-bottom:8px; }
-    .reward-def { font-style:italic; color:#fde68a; font-size:13px; margin-bottom:12px; line-height:1.5; }
-    .reward-msg { color:#fff; font-size:14px; line-height:1.6; word-break:break-word; }
-    .music-card { background:#11131a; border:1px solid #383e54; border-radius:10px; padding:12px; margin:12px 0; }
-    .music-links { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
-    .admin-bar { margin-top:34px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; opacity:0.45; }
-    .admin-bar:hover { opacity:1; }
-    .admin-btn { background:#1c1f2b; color:var(--muted); border:1px solid #2e3244; padding:6px 10px; border-radius:6px; font-size:11px; cursor:pointer; }
-    .admin-btn.active { border-color:var(--yellow); color:var(--yellow); }
+    :root {
+      --bg: #0b0c10;
+      --card: #161821;
+      --card-hover: #1f2230;
+      --yellow: #ffd60a;
+      --text: #f5f5f5;
+      --muted: #9ca3af;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(#1f2230 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 60px;
+    }
+    header { text-align: center; max-width: 760px; margin-bottom: 22px; }
+    .bat-badge {
+      display: inline-block; background: var(--yellow); color: #000;
+      font-family: 'Press Start 2P', monospace; font-size: 10px;
+      padding: 6px 12px; border-radius: 4px; margin-bottom: 12px; letter-spacing: 1px;
+    }
+    h1 {
+      font-family: 'Press Start 2P', monospace; color: var(--yellow);
+      font-size: clamp(16px, 4vw, 24px); line-height: 1.5;
+      text-shadow: 0 3px 0 #7a6200; margin-bottom: 10px;
+    }
+    .subtitle { color: #e5e7eb; font-size: 15px; font-weight: 600; }
+    .subtitle span { color: var(--yellow); }
+    .welcome-banner {
+      background: #14161f; border: 2px solid var(--yellow); border-radius: 14px;
+      padding: 16px 18px; margin-top: 16px; font-size: 14px; line-height: 1.6;
+      color: #f3f4f6; box-shadow: 0 6px 24px rgba(255, 214, 10, 0.12);
+    }
+    .stats { margin-top: 14px; font-size: 13px; color: var(--muted); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 14px; width: 100%; max-width: 820px;
+    }
+    .door {
+      aspect-ratio: 1 / 1; background: var(--card); border: 2px solid #2d3142;
+      border-radius: 12px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s; user-select: none;
+    }
+    .door.available { border-color: var(--yellow); box-shadow: 0 0 14px rgba(255, 214, 10, 0.22); }
+    .door.available:hover { transform: translateY(-4px); background: var(--card-hover); }
+    .door.completed { border-color: var(--green); background: #12211a; }
+    .door.locked { opacity: 0.55; cursor: not-allowed; }
+    .door-num { font-family: 'Press Start 2P', monospace; font-size: 20px; color: var(--yellow); }
+    .door.completed .door-num { color: var(--green); }
+    .door.locked .door-num { color: var(--muted); }
+    .door-tag { margin-top: 8px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .tag-done { color: var(--green); }
+    .tag-open { color: var(--yellow); }
+    .tag-lock { color: var(--muted); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal {
+      background: #14161f; border: 2px solid var(--yellow); border-radius: 16px;
+      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+      padding: 22px; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    }
+    .close-btn {
+      position: absolute; top: 14px; right: 14px; background: #262938; color: #fff;
+      border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; cursor: pointer;
+    }
+    .modal-title {
+      font-family: 'Press Start 2P', monospace; font-size: 14px; color: var(--yellow);
+      margin-bottom: 6px; padding-right: 36px; line-height: 1.4;
+    }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .round-badge {
+      display: inline-block; background: #262938; color: var(--yellow);
+      border: 1px solid var(--yellow); padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; margin-bottom: 12px;
+    }
+    .btn {
+      background: var(--yellow); color: #000; border: none; padding: 10px 16px;
+      border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer;
+      text-decoration: none; display: inline-block;
+    }
+    .btn:hover { background: #ffe03d; }
+    .btn-sec { background: #262938; color: #fff; }
+    .btn-sec:hover { background: #32364a; }
+    .word-boxes { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+    .letter-slot {
+      width: 30px; height: 36px; border-bottom: 3px solid var(--yellow);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Press Start 2P', monospace; font-size: 15px; color: #fff;
+    }
+    .keyboard { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 12px; }
+    .key-btn {
+      width: 32px; height: 36px; background: #232736; color: #fff;
+      border: 1px solid #383e54; border-radius: 6px; font-weight: 700; cursor: pointer;
+    }
+    .key-btn:disabled { opacity: 0.3; cursor: default; }
+    .key-btn.ok { background: var(--green); color: #000; opacity: 1; }
+    .key-btn.bad { background: var(--red); color: #fff; opacity: 0.4; }
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .mem-card {
+      aspect-ratio: 1; background: #232736; border: 2px solid var(--yellow);
+      border-radius: 8px; font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .mem-card.flipped { background: #161821; }
+    .diff-grid { display: grid; gap: 8px; margin: 12px 0; }
+    .diff-cell {
+      aspect-ratio: 1; background: #232736; border-radius: 8px; font-size: 22px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid #353a4f;
+    }
+    .simon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 240px; margin: 14px auto; }
+    .simon-pad { aspect-ratio: 1; border-radius: 14px; opacity: 0.55; cursor: pointer; border: 3px solid rgba(255,255,255,0.15); }
+    .simon-pad.lit { opacity: 1; transform: scale(1.05); box-shadow: 0 0 20px #fff; }
+    .whac-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 280px; margin: 14px auto; }
+    .whac-hole {
+      aspect-ratio: 1; background: #232736; border: 2px solid #383e54;
+      border-radius: 12px; font-size: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .seq-grid { display: grid; gap: 8px; max-width: 290px; margin: 12px auto; }
+    .seq-btn {
+      aspect-ratio: 1; background: #232736; border: 2px solid var(--yellow);
+      color: var(--yellow); font-family: 'Press Start 2P', monospace; font-size: 16px; border-radius: 10px; cursor: pointer;
+    }
+    .seq-btn.done { background: var(--green); color: #000; border-color: var(--green); }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+    .rps-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .reward-box { background: #1c202e; border: 2px solid var(--yellow); border-radius: 12px; padding: 18px; margin-top: 10px; text-align: center; }
+    .reward-word { font-family: 'Press Start 2P', monospace; color: var(--yellow); font-size: 15px; margin-bottom: 8px; }
+    .reward-def { font-style: italic; color: #fde68a; font-size: 13px; margin-bottom: 12px; line-height: 1.5; }
+    .reward-msg { color: #fff; font-size: 14px; line-height: 1.6; word-break: break-word; }
+    .music-card { background: #11131a; border: 1px solid #383e54; border-radius: 10px; padding: 12px; margin: 12px 0; }
+    .music-links { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+    .admin-bar { margin-top: 34px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; opacity: 0.45; }
+    .admin-bar:hover { opacity: 1; }
+    .admin-btn { background: #1c1f2b; color: var(--muted); border: 1px solid #2e3244; padding: 6px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+    .admin-btn.active { border-color: var(--yellow); color: var(--yellow); }
   </style>
 </head>
 <body>
-  <div class="top-box">
+  <header>
     <div class="bat-badge">🦇 BAT-ADVIENTO 2026 🎄</div>
     <h1>CALENDARIO DE ADVIENTO</h1>
     <p class="subtitle">Con cariño para <span>Leo</span>, de <span>Elfo Programador</span> ✨</p>
-    <div class="welcome-banner">BIENVENIDO este es tu bat-abviento, Leo!!! con mucho cariño de Elfo programador (pistacho) tiene menos bugs que el GTA 6 :v el día que salio y disculpa la tardanza no tenía derechos de autor para usar a Batman me apresaron pero ya pagué fianza (tenía muchos deberes) bom, fiz isso como uma forma de te acompanhar nesses 24 dias nesse Natal e espero que você goste de verdade, Leo. Tem joguinhos e algumas surpresas, então é isso, Leo, é todo seu, VAI LÁ!!!!!! 🦇🎄</div>
+    <div class="welcome-banner">
+      BIENVENIDO este es tu bat-abviento, Leo!!! con mucho cariño de Elfo programador (pistacho) tiene menos bugs que el GTA 6 :v el día que salio y disculpa la tardanza no tenía derechos de autor para usar a Batman me apresaron pero ya pagué fianza (tenía muchos deberes) bom, fiz isso como uma forma de te acompanhar nesses 24 dias nesse Natal e espero que você goste de verdade, Leo. Tem joguinhos e algumas surpresas, então é isso, Leo, é todo seu, VAI LÁ!!!!!! 🦇🎄
+    </div>
     <p class="stats" id="progressText">Cargando misiones...</p>
-  </div>
-  <div class="grid" id="calendarGrid"></div>
+  </header>
+  <main class="grid" id="calendarGrid"></main>
   <div class="admin-bar">
     <button class="admin-btn" id="toggleTestBtn" onclick="toggleTestMode()">🛠️ Modo Prueba: OFF</button>
     <button class="admin-btn" onclick="resetAll()">🔄 Cerrar todas las puertas</button>
@@ -92,42 +178,50 @@
     </div>
   </div>
   <script>
-    const DAYS_DATA = [
-      { day:1, type:'diff', normal:'🦇', odd:'🦅', reward:'¡Primer día superado, Leo! Tampoco te emociones mucho eh, que estaba en modo tutorial para bebés :v JAJSHSJSH ¡Nos vemos mañana en la puerta 2!' },
-      { day:2, type:'memory', pairs:['🦇','🎄','🎮','💻','⚡','🎁'], reward:'¡Milagro! No se te olvidó ni dónde dejaste las neuronas hoy ヘ⁠（⁠。⁠□⁠°⁠）⁠ヘ Nivel 2 completado :v' },
-      { day:3, type:'quiz', question:'¿Cómo se llama el fontanero más famoso de Nintendo que siempre rescata a la Princesa Peach?', options:['Luigi','Mario','Wario','Link'], answer:1, reward:'Si fallabas esta te quitaba el carnet de gamer y te mandaba a jugar al buscaminas ;v JAJSHSJSH' },
-      { day:4, type:'word', word:'SERENDIPIA', hint:'Palabra misteriosa #1 (10 letras)', definition:'Serendipia: Hallazgo afortunado, valioso e inesperado que se produce cuando se está buscando otra cosa distinta.', reward:':v fue un buen hallazgo encontrarte' },
-      { day:5, type:'number', max:30, reward:'Casi te sale humo por las orejas pensando pero lo lograste, 10/10 por el intento dramático JAKSJSKS (y sobreviviste al día 5 :v)' },
-      { day:6, type:'simon', length:4, reward:'¿Seguro que no apuntaste los colores en un papel? No tengo pruebas pero tampoco dudas (⁠^⁠～⁠^⁠;⁠)⁠ゞ' },
-      { day:7, type:'whac', target:7, reward:'Por fin sirven de algo tantas horas viciando, Batman estaría orgulloso (un poquito nomás) ;v' },
-      { day:8, type:'word', word:'ATARAXIA', hint:'Palabra misteriosa #2 (8 letras)', definition:'Ataraxia: Estado de calma total, serenidad y paz interior donde nada perturba la mente.', reward:'ejejejeje así me siento con tu mera existencia ヘ⁠（⁠。⁠□⁠°⁠）⁠ヘ' },
-      { day:9, type:'pin', reward:'¡Brujería! ¿Cómo adivinaste el PIN? Confiesa que hackeaste el código del Elfo Programador :v' },
-      { day:10, type:'rps', reward:'La Batcomputadora está llorando en una esquina porque le ganaste, pediré que la actualicen ;v JAJSHSJSH' },
-      { day:11, type:'sequence', reward:'Nivel de dificultad: 0.0001%. Cuidado no te vayas a herniar del esfuerzo intelectual Leo JAKSJSKS' },
-      { day:12, type:'music', question:'🎧 Reto Musical del Día 12: ¿A qué banda pertenece la canción "Cherry Waves" (del álbum Saturday Night Wrist)?', options:['Linkin Park','Deftones','System of a Down','Radiohead'], answer:1, songTitle:'Cherry Waves — Deftones', youtubeUrl:'https://youtube.com', spotifyUrl:'https://spotify.com', reward:'v: esteeeeeem... Un poco cursi pero te lo quería dedicar JAJSHSJSHSKSHSJSSH (DIOS TENGO MIEDO) pues nada solo eso ;v' },
-      { day:13, type:'word', word:'ARREBOL', hint:'Palabra misteriosa #3 (7 letras)', definition:'Arrebol: El color rojizo y dorado que toman las nubes iluminadas por los rayos del sol al amanecer o atardecer.', reward:';v  giño JIASJWJW OKEY OKEEY ESQUEMEPONGONERVIOSA' },
-      { day:14, type:'reflex', reward:'Si hubieras sido igual de rápido contestándome los mensajes ya tendrías el calendario entero pasado JAJSHSJSH BROMA (o no 👀)' },
-      { day:15, type:'quiz', question:'En Minecraft, ¿qué criatura verde se acerca en silencio y explota cuando está cerca de ti?', options:['Enderman','Creeper','Zombie','Slime'], answer:1, reward:'Tampoco te creas Einstein que esta pregunta estaba regalaísima :v ¡Aprobado por los pelos!' },
-      { day:16, type:'diff', normal:'🎮', odd:'🕹️', reward:'Felicidades, tienes ojos funcionales 👀 ni Batman tiene tanta vista (mentira, estaba súper fácil :v)' },
-      { day:17, type:'memory', pairs:['🦸‍♂️','🕶️','🚀','👾','🍕','☕'], reward:'Bueno bueno, memoria de elefante... o pura suerte de principiante, tú elige JAJSHSJSH' },
-      { day:18, type:'word', word:'EMBELESO', hint:'Palabra misteriosa #4 (8 letras)', definition:'Embeleso: Admiración o encanto tan grande que deja a alguien fascinado y absorto.', reward:'así me quedé cuando probé crema de pistachos v: bueno pues así me gustas JAKAJAKASJSJS aunque el pistacho sigue ganando JAKSJSKSJS BROMA' },
-      { day:19, type:'simon', length:5, reward:'La Batcomputadora pensó que ibas a tardar 3 horas pero oye, ni tan mal para ser tú :v' },
-      { day:20, type:'whac', target:9, reward:'¡9 murciélagos cazados! Qué miedo das en ranked, casi rompes la pantalla dándole clics JAJSHSJSH' },
-      { day:21, type:'quiz', question:'¿Cómo se llama el fiel mayordomo y gran aliado de Bruce Wayne (Batman)?', options:['Jarvis','Alfred','Robin','Lucius'], answer:1, reward:'¡Correcto! 🎩 Alfred dice que ya casi terminas y sin hacer tantos bugs como pensábamos ;v' },
-      { day:22, type:'word', word:'INEFABLE', hint:'Palabra misteriosa #5 (8 letras)', definition:'Inefable: Algo tan increíble, bonito o especial que no se puede explicar con palabras.', reward:'NUJEJEJEJJEJEJFJSJEDJSJDNKSSNB :v bueno más claro no puede estar (⁠^⁠～⁠^⁠;⁠)⁠ゞ jkjkjkjkjk esteeeem ay nose estoy en crisis ale a por los juegos Leo JIAWHIWWHSKAHSKWHSKA' },
-      { day:23, type:'pin', reward:'¡Código maestro desbloqueado! 🔐 Solo queda 1 puerta... prepárate para el gran final :v' },
-      { day:24, type:'sequence', reward:'¡LLEGASTE AL FINAL LEO!! JAJSHSJSH 🎄🦇 Pensé que te rendirías en el día 5 pero sobreviviste a mis juegos y a mis bromas :v Gracias por jugar cada día, la verdad me hizo muy feliz hacer esto para ti, eres una persona increíble (casi tanto como la crema de pistachos JAKSJSKS). Feliz Natal, Leo!! Espero que hoy la pases genial, comas mucho, muita saúde e felicidade pra você, y no te olvides de este Elfo Programador 💛✨ ¡¡FELIZ NAVIDAD LEO!!' }
+        const DAYS_DATA = [
+      { day: 1, type: 'diff', rounds: [{ normal: '🦇', odd: '🦅', cols: 4, total: 16 }, { normal: '🎄', odd: '🌲', cols: 5, total: 20 }, { normal: '🌑', odd: '🌚', cols: 5, total: 25 }], reward: '¡Primer día superado, Leo! Tampoco te emociones mucho eh, que estaba en modo tutorial para bebés :v JAJSHSJSH ¡Nos vemos en la puerta 2!' },
+      { day: 2, type: 'memory', rounds: [['🦇', '🎄', '🎮', '⚡'], ['🦇', '🎄', '🎮', '💻', '⚡', '🎁'], ['🦇', '🎄', '🎮', '💻', '⚡', '🎁', '🕶️', '🚀']], reward: '¡Milagro! No se te olvidó ni dónde dejaste las neuronas hoy ヘ⁠（⁠。⁠□⁠°⁠）⁠ヘ Día 2 completado :v' },
+      { day: 3, type: 'quiz', questions: [{ q: '¿Cómo se llama el fontanero más famoso de Nintendo que siempre rescata a la Princesa Peach?', options: ['Luigi', 'Mario', 'Wario', 'Link'], answer: 1 }, { q: '¿De qué color es Sonic el erizo?', options: ['Rojo', 'Verde', 'Azul', 'Amarillo'], answer: 2 }, { q: '¿Cómo se llama el héroe de "The Legend of Zelda" que viste de verde y lleva la Espada Maestra?', options: ['Zelda', 'Ganon', 'Link', 'Navi'], answer: 2 }], reward: 'Si fallabas alguna de estas te quitaba el carnet de gamer y te mandaba a jugar al buscaminas ;v JAJSHSJSH' },
+      { day: 4, type: 'word', word: 'SERENDIPIA', hint: 'Palabra misteriosa #1 (10 letras)', definition: 'Serendipia: Hallazgo afortunado, valioso e inesperado que se produce cuando se está buscando otra cosa distinta.', reward: ':v fue un buen hallazgo encontrarte' },
+      { day: 5, type: 'number', rounds: [20, 35, 50], reward: 'Casi te sale humo por las orejas pensando pero lo lograste, 10/10 por el intento dramático JAKSJSKS (y sobreviviste al día 5 :v)' },
+      { day: 6, type: 'simon', startLen: 3, reward: '¿Seguro que no apuntaste los colores en un papel? No tengo pruebas pero tampoco dudas (⁠^⁠～⁠^⁠;⁠)⁠ゞ' },
+      { day: 7, type: 'whac', waves: [{ target: 5, speed: 820 }, { target: 6, speed: 680 }, { target: 7, speed: 560 }], reward: 'Por fin sirven de algo tantas horas viciando, Batman estaría orgulloso (un poquito nomás) ;v' },
+      { day: 8, type: 'word', word: 'ATARAXIA', hint: 'Palabra misteriosa #2 (8 letras)', definition: 'Ataraxia: Estado de calma total, serenidad y paz interior donde nada perturba la mente.', reward: 'ejejejeje así me siento con tu mera existencia ヘ⁠（⁠。⁠□⁠°⁠）⁠ヘ' },
+      { day: 9, type: 'pin', reward: '¡Brujería! ¿Cómo adivinaste el PIN? Confiesa que hackeaste el código del Elfo Programador :v' },
+      { day: 10, type: 'rps', reward: 'La Batcomputadora está llorando en una esquina porque le ganaste, pediré que la actualicen ;v JAJSHSJSH' },
+      { day: 11, type: 'sequence', levels: [9, 12, 16], reward: '3 niveles seguidos sin equivocarte... cuidado no te vayas a herniar del esfuerzo intelectual Leo JAKSJSKS' },
+      { day: 12, type: 'music', questions: [{ q: '🎧 Pregunta 1/3: ¿A qué banda pertenece la canción "Cherry Waves" (del álbum Saturday Night Wrist)?', options: ['Linkin Park', 'Deftones', 'System of a Down', 'Radiohead'], answer: 1 }, { q: '🎧 Pregunta 2/3: ¿Cómo se llama el vocalista principal de Deftones?', options: ['Chino Moreno', 'Corey Taylor', 'Serj Tankian', 'Chester Bennington'], answer: 0 }, { q: '🎧 Pregunta 3/3: ¿De qué ciudad de California (EE. UU.) es originaria la banda Deftones?', options: ['Los Ángeles', 'San Diego', 'Sacramento', 'San Francisco'], answer: 2 }], songTitle: 'Cherry Waves — Deftones', youtubeUrl: 'https://youtube.com', spotifyUrl: 'https://spotify.com', reward: 'v: esteeeeeem... Un poco cursi pero te lo quería dedicar JAJSHSJSHSKSHSJSSH (DIOS TENGO MIEDO) pues nada solo eso ;v' },
+      { day: 13, type: 'word', word: 'ARREBOL', hint: 'Palabra misteriosa #3 (7 letras)', definition: 'Arrebol: El color rojizo y dorado que toman las nubes iluminadas por los rayos del sol al amanecer o atardecer.', reward: ';v  giño JIASJWJW OKEY OKEEY ESQUEMEPONGONERVIOSA' },
+      { day: 14, type: 'reflex', rounds: 3, reward: 'Si hubieras sido igual de rápido contestándome los mensajes ya tendrías el calendario entero pasado JAJSHSJSH BROMA (o no 👀)' },
+      { day: 15, type: 'quiz', questions: [{ q: 'En Minecraft, ¿qué criatura verde se acerca en silencio y explota cuando está cerca de ti?', options: ['Enderman', 'Creeper', 'Zombie', 'Slime'], answer: 1 }, { q: '¿Qué bloque necesitas construir y encender para viajar a la dimensión del Nether?', options: ['Piedra base', 'Obsidiana', 'Cuarzo', 'Diamante'], answer: 1 }, { q: '¿Cómo se llama el dragón jefe final que habita en la dimensión "The End"?', options: ['Wither', 'Ender Dragon', 'Warden', 'Ghast'], answer: 1 }], reward: 'Tampoco te creas Einstein que estas preguntas estaban regalaísimas :v ¡Aprobado por los pelos!' },
+      { day: 16, type: 'diff', rounds: [{ normal: '🎮', odd: '🕹️', cols: 4, total: 16 }, { normal: '💻', odd: '🖥️', cols: 5, total: 20 }, { normal: '⚡', odd: '✨', cols: 5, total: 25 }], reward: 'Felicidades, tienes ojos funcionales 👀 ni Batman tiene tanta vista (mentira, estaba súper fácil :v)' },
+      { day: 17, type: 'memory', rounds: [['🦸‍♂️', '🕶️', '🚀', '👾'], ['🦸‍♂️', '🕶️', '🚀', '👾', '🍕', '☕'], ['🦸‍♂️', '🕶️', '🚀', '👾', '🍕', '☕', '🎧', '🦇']], reward: 'Bueno bueno, memoria de elefante... o pura suerte de principiante, tú elige JAJSHSJSH' },
+      { day: 18, type: 'word', word: 'EMBELESO', hint: 'Palabra misteriosa #4 (8 letras)', definition: 'Embeleso: Admiración o encanto tan grande que deja a alguien fascinado y absorto.', reward: 'así me quedé cuando probé crema de pistachos v: bueno pues así me gustas JAKAJAKASJSJS aunque el pistacho sigue ganando JAKSJSKSJS BROMA' },
+      { day: 19, type: 'simon', startLen: 4, reward: 'La Batcomputadora pensó que ibas a tardar 3 horas pero oye, ni tan mal para ser tú :v' },
+      { day: 20, type: 'whac', waves: [{ target: 6, speed: 750 }, { target: 8, speed: 620 }, { target: 10, speed: 500 }], reward: '¡3 oleadas superadas! Qué miedo das en ranked, casi rompes la pantalla dándole clics JAJSHSJSH' },
+      { day: 21, type: 'quiz', questions: [{ q: '🦇 Nivel Batcomputadora 1/3: ¿En qué año hizo Batman su primera aparición en los cómics (Detective Comics #27)?', options: ['1935', '1939', '1945', '1952'], answer: 1 }, { q: '🦇 Nivel Batcomputadora 2/3: ¿Qué identidad de antihéroe adoptó el segundo Robin (Jason Todd) tras volver a Gotham?', options: ['Nightwing', 'Red Hood', 'Red Robin', 'Azrael'], answer: 1 }, { q: '🦇 Nivel Batcomputadora 3/3: ¿Qué villano logró romperle literalmente la espalda a Batman en el arco "Knightfall"?', options: ['Killer Croc', 'Bane', 'Deathstroke', 'Ra’s al Ghul'], answer: 1 }], reward: '¡Impresionante! 🎩 Incluso en modo difícil lo pasaste... Alfred dice que ya casi terminas y sin hacer tantos bugs como pensábamos ;v' },
+      { day: 22, type: 'word', word: 'INEFABLE', hint: 'Palabra misteriosa #5 (8 letras)', definition: 'Inefable: Algo tan increíble, bonito o especial que no se puede explicar con palabras.', reward: 'NUJEJEJEJJEJEJFJSJEDJSJDNKSSNB :v bueno más claro no puede estar (⁠^⁠～⁠^⁠;⁠)⁠ゞ jkjkjkjkjk esteeeem ay nose estoy en crisis ale a por los juegos Leo JIAWHIWWHSKAHSKWHSKA' },
+      { day: 23, type: 'pin', reward: '¡Código maestro desbloqueado! 🔐 Solo queda 1 puerta... prepárate para el gran final :v' },
+      { day: 24, type: 'sequence', levels: [9, 12, 16], reward: '¡LLEGASTE AL FINAL LEO!! JAJSHSJSH 🎄🦇 Pensé que te rendirías en el día 5 pero sobreviviste a mis juegos y a mis bromas :v Gracias por jugar cada día, la verdad me hizo muy feliz hacer esto para ti, eres una persona increíble (casi tanto como la crema de pistachos JAKSJSKS). Feliz Natal, Leo!! Espero que hoy la pases genial, comas mucho, muita saúde e felicidade pra você, y no te olvides de este Elfo Programador 💛✨ ¡¡FELIZ NAVIDAD LEO!!' }
     ];
+
     let completed = JSON.parse(localStorage.getItem('leo_advent_done') || '[]');
     let testMode = false;
     let activeTimers = [];
-    function clearTimers() { activeTimers.forEach(t => { clearInterval(t); clearTimeout(t); }); activeTimers = []; }
+
+    function clearTimers() {
+      activeTimers.forEach(t => clearInterval(t));
+      activeTimers.forEach(t => clearTimeout(t));
+      activeTimers = [];
+    }
+
     function isDayUnlocked(dayNum) {
       if (testMode) return true;
       const now = new Date();
       if (now.getMonth() === 11) return now.getDate() >= dayNum;
       return now.getMonth() >= 11;
     }
+
     function renderGrid() {
       const grid = document.getElementById('calendarGrid');
       grid.innerHTML = '';
@@ -136,12 +230,21 @@
         const unlocked = isDayUnlocked(item.day);
         const div = document.createElement('div');
         div.className = 'door ' + (isDone ? 'completed' : (unlocked ? 'available' : 'locked'));
-        div.innerHTML = `<div class="door-num">${item.day}</div><div class="door-tag ${isDone ? 'tag-done' : (unlocked ? 'tag-open' : 'tag-lock')}">${isDone ? '✓ HECHO' : (unlocked ? (item.type === 'music' ? '🎵 ABRIR' : 'ABRIR 🦇') : '🔒 DÍA ' + item.day)}</div>`;
-        div.onclick = () => { if (!unlocked) { alert(`¡Paciencia, Leo! 🦇 Esta puerta se abre el ${item.day} de diciembre.`); return; } openDay(item); };
+        div.innerHTML = `
+          <div class="door-num">${item.day}</div>
+          <div class="door-tag ${isDone ? 'tag-done' : (unlocked ? 'tag-open' : 'tag-lock')}">
+            ${isDone ? '✓ HECHO' : (unlocked ? (item.type === 'music' ? '🎵 ABRIR' : 'ABRIR 🦇') : '🔒 DÍA ' + item.day)}
+          </div>
+        `;
+        div.onclick = () => {
+          if (!unlocked) { alert(`¡Paciencia, Leo! 🦇 Esta puerta se abre el ${item.day} de diciembre.`); return; }
+          openDay(item);
+        };
         grid.appendChild(div);
       });
       document.getElementById('progressText').textContent = `Progreso: ${completed.length} / 24 misiones completadas`;
     }
+
     function toggleTestMode() {
       testMode = !testMode;
       const btn = document.getElementById('toggleTestBtn');
@@ -149,51 +252,103 @@
       btn.classList.toggle('active', testMode);
       renderGrid();
     }
+
     function resetAll() {
-      completed = []; localStorage.removeItem('leo_advent_done'); testMode = false;
+      completed = [];
+      localStorage.removeItem('leo_advent_done');
+      testMode = false;
       const btn = document.getElementById('toggleTestBtn');
-      btn.textContent = '🛠️ Modo Prueba: OFF'; btn.classList.remove('active'); renderGrid();
+      btn.textContent = '🛠️ Modo Prueba: OFF';
+      btn.classList.remove('active');
+      renderGrid();
     }
-    function closeModal() { clearTimers(); document.getElementById('modalBackdrop').classList.remove('active'); }
+
+    function closeModal() {
+      clearTimers();
+      document.getElementById('modalBackdrop').classList.remove('active');
+    }
+
     function markCompleted(item) {
-      if (!completed.includes(item.day)) { completed.push(item.day); localStorage.setItem('leo_advent_done', JSON.stringify(completed)); renderGrid(); }
+      if (!completed.includes(item.day)) {
+        completed.push(item.day);
+        localStorage.setItem('leo_advent_done', JSON.stringify(completed));
+        renderGrid();
+      }
       const container = document.getElementById('gameContainer');
       if (item.type === 'music') {
-        container.innerHTML = `<div class="reward-box"><div style="font-size:32px;margin-bottom:6px;">🎧🦇🎶</div><div class="music-card"><div style="color:#ffd60a;font-weight:800;font-size:15px;">${item.songTitle}</div><div class="music-links"><a class="btn" href="${item.youtubeUrl}" target="_blank" rel="noopener">▶ Escuchar en YouTube</a><a class="btn btn-sec" href="${item.spotifyUrl}" target="_blank" rel="noopener">🎵 Buscar en Spotify</a></div></div><div class="reward-msg" style="margin-top:12px;">"${item.reward}"</div><button class="btn btn-sec" style="margin-top:16px;" onclick="closeModal()">Volver al calendario</button></div>`;
+        container.innerHTML = `
+          <div class="reward-box">
+            <div style="font-size:32px; margin-bottom:6px;">🎧🦇🎶</div>
+            <div class="music-card">
+              <div style="color:#ffd60a; font-weight:800; font-size:15px;">${item.songTitle}</div>
+              <div class="music-links">
+                <a class="btn" href="${item.youtubeUrl}" target="_blank" rel="noopener">▶ Escuchar en YouTube</a>
+                <a class="btn btn-sec" href="${item.spotifyUrl}" target="_blank" rel="noopener">🎵 Buscar en Spotify</a>
+              </div>
+            </div>
+            <div class="reward-msg" style="margin-top:12px;">"${item.reward}"</div>
+            <button class="btn btn-sec" style="margin-top:16px;" onclick="closeModal()">Volver al calendario</button>
+          </div>
+        `;
         return;
       }
-      container.innerHTML = `<div class="reward-box"><div style="font-size:34px;margin-bottom:8px;">🦇✨🎁</div>${item.word ? `<div class="reward-word">${item.word}</div>` : ''}${item.definition ? `<div class="reward-def">${item.definition}</div>` : ''}<div class="reward-msg">${item.reward}</div><button class="btn" style="margin-top:16px;" onclick="closeModal()">Volver al calendario</button></div>`;
+      container.innerHTML = `
+        <div class="reward-box">
+          <div style="font-size:34px; margin-bottom:8px;">🦇✨🎁</div>
+          ${item.word ? `<div class="reward-word">${item.word}</div>` : ''}
+          ${item.definition ? `<div class="reward-def">${item.definition}</div>` : ''}
+          <div class="reward-msg">${item.reward}</div>
+          <button class="btn" style="margin-top:16px;" onclick="closeModal()">Volver al calendario</button>
+        </div>
+      `;
     }
+
     function openDay(item) {
       clearTimers();
       document.getElementById('modalTitle').textContent = `PUERTA #${item.day}`;
       const container = document.getElementById('gameContainer');
       container.innerHTML = '';
       document.getElementById('modalBackdrop').classList.add('active');
-      if (completed.includes(item.day)) { document.getElementById('modalSub').textContent = '¡Ya completaste este día! Aquí tienes tu sorpresa:'; markCompleted(item); return; }
-      if (item.type === 'word') renderWordGame(item, container);
-      else if (item.type === 'memory') renderMemoryGame(item, container);
-      else if (item.type === 'diff') renderDiffGame(item, container);
-      else if (item.type === 'number') renderNumberGame(item, container);
-      else if (item.type === 'quiz' || item.type === 'music') renderQuizGame(item, container);
-      else if (item.type === 'simon') renderSimonGame(item, container);
-      else if (item.type === 'whac') renderWhacGame(item, container);
-      else if (item.type === 'pin') renderPinGame(item, container);
-      else if (item.type === 'rps') renderRpsGame(item, container);
-      else if (item.type === 'reflex') renderReflexGame(item, container);
-      else if (item.type === 'sequence') renderSeqGame(item, container);
+      if (completed.includes(item.day)) {
+        document.getElementById('modalSub').textContent = '¡Ya completaste este día! Aquí tienes tu sorpresa:';
+        markCompleted(item);
+        return;
+      }
+      switch (item.type) {
+        case 'word': renderWordGame(item, container); break;
+        case 'memory': renderMemoryGame(item, container); break;
+        case 'diff': renderDiffGame(item, container); break;
+        case 'number': renderNumberGame(item, container); break;
+        case 'quiz': renderQuizGame(item, container); break;
+        case 'music': renderQuizGame(item, container); break;
+        case 'simon': renderSimonGame(item, container); break;
+        case 'whac': renderWhacGame(item, container); break;
+        case 'pin': renderPinGame(item, container); break;
+        case 'rps': renderRpsGame(item, container); break;
+        case 'reflex': renderReflexGame(item, container); break;
+        case 'sequence': renderSeqGame(item, container); break;
+      }
     }
+
     function renderWordGame(item, container) {
       document.getElementById('modalSub').textContent = `Adivina la palabra oculta tocando las letras (${item.hint})`;
-      const target = item.word.toUpperCase(); let guessed = new Set(); let mistakes = 0; const letters = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+      const target = item.word.toUpperCase();
+      let guessed = new Set(), mistakes = 0;
+      const maxMistakes = 6, letters = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
       function draw() {
         if (target.split('').every(l => guessed.has(l))) setTimeout(() => markCompleted(item), 400);
-        container.innerHTML = `<div style="text-align:center;font-size:13px;color:#ffd60a;">Vidas restantes: ${'💛'.repeat(Math.max(0,6-mistakes))}${'🖤'.repeat(mistakes)}</div><div class="word-boxes">${target.split('').map(l => `<div class="letter-slot">${guessed.has(l) ? l : ''}</div>`).join('')}</div><div class="keyboard" id="kb"></div>${mistakes >= 6 ? `<div style="text-align:center;margin-top:12px;"><p style="color:#ef4444;margin-bottom:8px;">¡Casi! Inténtalo de nuevo</p><button class="btn" id="retryWord">Reintentar</button></div>` : ''}`;
+        container.innerHTML = `
+          <div style="text-align:center; font-size:13px; color:#ffd60a;">Vidas restantes: ${'💛'.repeat(Math.max(0, maxMistakes - mistakes))}${'🖤'.repeat(mistakes)}</div>
+          <div class="word-boxes">${target.split('').map(l => `<div class="letter-slot">${guessed.has(l) ? l : ''}</div>`).join('')}</div>
+          <div class="keyboard" id="kb"></div>
+          ${mistakes >= maxMistakes ? `<div style="text-align:center; margin-top:12px;"><p style="color:#ef4444; margin-bottom:8px;">¡Casi! Inténtalo de nuevo</p><button class="btn" id="retryWord">Reintentar</button></div>` : ''}
+        `;
         const kb = container.querySelector('#kb');
         letters.forEach(l => {
-          const b = document.createElement('button'); b.className = 'key-btn'; b.textContent = l;
+          const b = document.createElement('button');
+          b.className = 'key-btn'; b.textContent = l;
           if (guessed.has(l)) { b.disabled = true; b.classList.add(target.includes(l) ? 'ok' : 'bad'); }
-          if (mistakes >= 6) b.disabled = true;
+          if (mistakes >= maxMistakes) b.disabled = true;
           b.onclick = () => { guessed.add(l); if (!target.includes(l)) mistakes++; draw(); };
           kb.appendChild(b);
         });
@@ -202,161 +357,238 @@
       }
       draw();
     }
+
     function renderMemoryGame(item, container) {
-      document.getElementById('modalSub').textContent = 'Encuentra todas las parejas de iconos';
-      let deck = [...item.pairs, ...item.pairs].sort(() => Math.random() - 0.5); let flipped = []; let matched = new Set(); let lock = false;
-      function draw() {
-        container.innerHTML = `<div class="mem-grid" id="mg"></div>`;
-        const mg = container.querySelector('#mg');
-        deck.forEach((emo, idx) => {
-          const c = document.createElement('div'); const isOpen = flipped.includes(idx) || matched.has(idx);
-          c.className = 'mem-card ' + (isOpen ? 'flipped' : ''); c.textContent = isOpen ? emo : '🦇';
-          c.onclick = () => {
-            if (lock || isOpen) return; flipped.push(idx); draw();
-            if (flipped.length === 2) {
-              lock = true; const [a, b] = flipped;
-              if (deck[a] === deck[b]) { matched.add(a); matched.add(b); flipped = []; lock = false; draw(); if (matched.size === deck.length) setTimeout(() => markCompleted(item), 350); }
-              else { setTimeout(() => { flipped = []; lock = false; draw(); }, 650); }
+      let roundIdx = 0;
+      function startRound() {
+        const pairs = item.rounds[roundIdx];
+        document.getElementById('modalSub').textContent = `Encuentra las ${pairs.length} parejas de iconos`;
+        let deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5), flipped = [], matched = new Set(), lock = false;
+        function draw() {
+          container.innerHTML = `<div style="text-align:center;"><span class="round-badge">RONDA ${roundIdx + 1} / ${item.rounds.length}</span></div><div class="mem-grid" id="mg"></div>`;
+          const mg = container.querySelector('#mg');
+          deck.forEach((emo, idx) => {
+            const c = document.createElement('div'), isOpen = flipped.includes(idx) || matched.has(idx);
+            c.className = 'mem-card ' + (isOpen ? 'flipped' : '');
+            c.textContent = isOpen ? emo : '🦇';
+            c.onclick = () => {
+              if (lock || isOpen) return;
+              flipped.push(idx); draw();
+              if (flipped.length === 2) {
+                lock = true; const [a, b] = flipped;
+                if (deck[a] === deck[b]) {
+                  matched.add(a); matched.add(b); flipped = []; lock = false; draw();
+                  if (matched.size === deck.length) {
+                    setTimeout(() => { roundIdx++; if (roundIdx < item.rounds.length) startRound(); else markCompleted(item); }, 350);
+                  }
+                } else setTimeout(() => { flipped = []; lock = false; draw(); }, 600);
+              }
+            };
+            mg.appendChild(c);
+          });
+        }
+        draw();
+      }
+      startRound();
+    }
+
+    function renderDiffGame(item, container) {
+      let round = 0;
+      function drawRound() {
+        const cfg = item.rounds[round], oddIdx = Math.floor(Math.random() * cfg.total);
+        document.getElementById('modalSub').textContent = 'Encuentra y pulsa el emoji diferente';
+        container.innerHTML = `<div style="text-align:center;"><span class="round-badge">RONDA ${round + 1} / ${item.rounds.length}</span></div><div class="diff-grid" id="dg" style="grid-template-columns: repeat(${cfg.cols}, 1fr);"></div><p id="diffMsg" style="text-align:center;color:#ef4444;font-size:13px;"></p>`;
+        const dg = container.querySelector('#dg');
+        for (let i = 0; i < cfg.total; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'diff-cell'; cell.textContent = i === oddIdx ? cfg.odd : cfg.normal;
+          cell.onclick = () => {
+            if (i === oddIdx) { round++; if (round < item.rounds.length) drawRound(); else markCompleted(item); }
+            else container.querySelector('#diffMsg').textContent = '¡Ese es igual! Mira bien 👀';
+          };
+          dg.appendChild(cell);
+        }
+      }
+      drawRound();
+    }
+
+    function renderNumberGame(item, container) {
+      let roundIdx = 0;
+      function startRound() {
+        const maxNum = item.rounds[roundIdx], secret = Math.floor(Math.random() * maxNum) + 1;
+        let tries = 0;
+        document.getElementById('modalSub').textContent = `Adivina el número secreto entre 1 y ${maxNum}`;
+        container.innerHTML = `<div style="text-align:center;"><div style="margin-bottom:10px;"><span class="round-badge">RONDA ${roundIdx + 1} / ${item.rounds.length} (1 al ${maxNum})</span></div><input type="number" id="numIn" min="1" max="${maxNum}" placeholder="?" style="width:100px;padding:10px;font-size:18px;text-align:center;border-radius:8px;border:2px solid #ffd60a;background:#0b0c10;color:#fff;"><button class="btn" id="numBtn" style="margin-left:8px;">Probar</button><p id="numHint" style="margin-top:14px;color:#ffd60a;font-size:14px;">Introduce un número para empezar</p></div>`;
+        const input = container.querySelector('#numIn'), hint = container.querySelector('#numHint');
+        container.querySelector('#numBtn').onclick = () => {
+          const val = parseInt(input.value); if (!val) return; tries++;
+          if (val === secret) { roundIdx++; if (roundIdx < item.rounds.length) startRound(); else markCompleted(item); }
+          else hint.textContent = val < secret ? `⬆️ Más ALTO que ${val} (Intentos: ${tries})` : `⬇️ Más BAJO que ${val} (Intentos: ${tries})`;
+          input.value = ''; input.focus();
+        };
+      }
+      startRound();
+    }
+
+    function renderQuizGame(item, container) {
+      let qIdx = 0;
+      function showQ() {
+        const curr = item.questions[qIdx];
+        document.getElementById('modalSub').textContent = item.type === 'music' ? 'Supera las 3 preguntas para desbloquear tu canción' : 'Supera las 3 preguntas Gamer';
+        container.innerHTML = `<div style="text-align:center;"><span class="round-badge">PREGUNTA ${qIdx + 1} / ${item.questions.length}</span></div><p style="font-size:15px;margin-bottom:14px;line-height:1.5;">${curr.q}</p><div class="quiz-opts" id="opts"></div><p id="qMsg" style="margin-top:10px;color:#ef4444;font-size:13px;"></p>`;
+        const opts = container.querySelector('#opts');
+        curr.options.forEach((opt, i) => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-sec'; b.style.textAlign = 'left'; b.textContent = opt;
+          b.onclick = () => { if (i === curr.answer) { qIdx++; if (qIdx < item.questions.length) showQ(); else markCompleted(item); } else container.querySelector('#qMsg').textContent = '¡Ups! Prueba con otra opción 😄'; };
+          opts.appendChild(b);
+        });
+      }
+      showQ();
+    }
+
+    function renderSimonGame(item, container) {
+      let round = 1, seq = [], userStep = 0, playing = true;
+      const colors = ['#ffd60a', '#3b82f6', '#22c55e', '#ef4444'];
+      function setupRound() {
+        const len = item.startLen + (round - 1);
+        document.getElementById('modalSub').textContent = `Memoriza y repite la secuencia de ${len} colores`;
+        seq = Array.from({ length: len }, () => Math.floor(Math.random() * 4)); userStep = 0;
+        container.innerHTML = `<div style="text-align:center;"><span class="round-badge">RONDA ${round} / 3</span></div><p id="simonStatus" style="text-align:center;color:#ffd60a;font-size:13px;">Observa la secuencia...</p><div class="simon-grid" id="sg"></div><div style="text-align:center;"><button class="btn btn-sec" id="replaySimon">Ver secuencia otra vez</button></div>`;
+        const sg = container.querySelector('#sg'), status = container.querySelector('#simonStatus');
+        const pads = colors.map((col, idx) => {
+          const p = document.createElement('div'); p.className = 'simon-pad'; p.style.background = col;
+          p.onclick = () => {
+            if (playing) return; flash(idx);
+            if (idx === seq[userStep]) {
+              userStep++;
+              if (userStep === seq.length) {
+                playing = true;
+                if (round < 3) { status.textContent = '¡Bien! Siguiente ronda...'; round++; activeTimers.push(setTimeout(setupRound, 600)); }
+                else setTimeout(() => markCompleted(item), 350);
+              }
+            } else { status.textContent = '¡Fallaste el orden! Mira de nuevo...'; userStep = 0; playSeq(); }
+          };
+          sg.appendChild(p); return p;
+        });
+        function flash(idx) { pads[idx].classList.add('lit'); activeTimers.push(setTimeout(() => pads[idx].classList.remove('lit'), 320)); }
+        function playSeq() {
+          playing = true; userStep = 0; status.textContent = 'Observa la secuencia...';
+          seq.forEach((val, i) => {
+            activeTimers.push(setTimeout(() => {
+              flash(val);
+              if (i === seq.length - 1) activeTimers.push(setTimeout(() => { playing = false; status.textContent = '¡Tu turno! Repítela'; }, 420));
+            }, (i + 1) * 600));
+          });
+        }
+        container.querySelector('#replaySimon').onclick = () => { if (!playing) playSeq(); };
+        playSeq();
+      }
+      setupRound();
+    }
+
+    function renderWhacGame(item, container) {
+      let waveIdx = 0;
+      function startWave() {
+        clearTimers();
+        const cfg = item.waves[waveIdx]; let score = 0, activeHole = -1;
+        document.getElementById('modalSub').textContent = `Atrapa ${cfg.target} murciélagos en esta oleada`;
+        container.innerHTML = `<div style="text-align:center;"><span class="round-badge">OLEADA ${waveIdx + 1} / ${item.waves.length}</span></div><p id="whacScore" style="text-align:center;color:#ffd60a;font-weight:bold;">Atrapados: 0 / ${cfg.target}</p><div class="whac-grid" id="wg"></div>`;
+        const wg = container.querySelector('#wg'), holes = [];
+        for (let i = 0; i < 9; i++) {
+          const h = document.createElement('div'); h.className = 'whac-hole';
+          h.onclick = () => {
+            if (i === activeHole) {
+              score++; activeHole = -1; h.textContent = '💥';
+              container.querySelector('#whacScore').textContent = `Atrapados: ${score} / ${cfg.target}`;
+              if (score >= cfg.target) { clearTimers(); waveIdx++; if (waveIdx < item.waves.length) activeTimers.push(setTimeout(startWave, 450)); else setTimeout(() => markCompleted(item), 350); }
             }
           };
-          mg.appendChild(c);
-        });
+          wg.appendChild(h); holes.push(h);
+        }
+        activeTimers.push(setInterval(() => { holes.forEach(h => h.textContent = ''); activeHole = Math.floor(Math.random() * 9); holes[activeHole].textContent = '🦇'; }, cfg.speed));
       }
-      draw();
+      startWave();
     }
-    function renderDiffGame(item, container) {
-      document.getElementById('modalSub').textContent = 'Encuentra y pulsa el emoji que es diferente';
-      const oddIdx = Math.floor(Math.random() * 20);
-      container.innerHTML = `<div class="diff-grid" id="dg"></div><p id="diffMsg" style="text-align:center;color:#ef4444;font-size:13px;"></p>`;
-      const dg = container.querySelector('#dg');
-      for (let i = 0; i < 20; i++) {
-        const cell = document.createElement('div'); cell.className = 'diff-cell'; cell.textContent = i === oddIdx ? item.odd : item.normal;
-        cell.onclick = () => { if (i === oddIdx) markCompleted(item); else container.querySelector('#diffMsg').textContent = '¡Ese es igual! Mira bien 👀'; };
-        dg.appendChild(cell);
-      }
-    }
-    function renderNumberGame(item, container) {
-      document.getElementById('modalSub').textContent = `Adivina el número secreto entre 1 y ${item.max}`;
-      const secret = Math.floor(Math.random() * item.max) + 1; let tries = 0;
-      container.innerHTML = `<div style="text-align:center;"><input type="number" id="numIn" min="1" max="${item.max}" placeholder="?" style="width:100px;padding:10px;font-size:18px;text-align:center;border-radius:8px;border:2px solid #ffd60a;background:#0b0c10;color:#fff;"><button class="btn" id="numBtn" style="margin-left:8px;">Probar</button><p id="numHint" style="margin-top:14px;color:#ffd60a;font-size:14px;">Introduce un número para empezar</p></div>`;
-      const input = container.querySelector('#numIn'); const hint = container.querySelector('#numHint');
-      container.querySelector('#numBtn').onclick = () => {
-        const val = parseInt(input.value); if (!val) return; tries++;
-        if (val === secret) markCompleted(item);
-        else if (val < secret) hint.textContent = `⬆️ Más ALTO que ${val} (Intentos: ${tries})`;
-        else hint.textContent = `⬇️ Más BAJO que ${val} (Intentos: ${tries})`;
-        input.value = ''; input.focus();
-      };
-    }
-    function renderQuizGame(item, container) {
-      document.getElementById('modalSub').textContent = item.type === 'music' ? 'Adivina para desbloquear tu canción' : 'Pregunta rápida Gamer';
-      container.innerHTML = `<p style="font-size:15px;margin-bottom:14px;line-height:1.5;">${item.question}</p><div class="quiz-opts" id="opts"></div><p id="qMsg" style="margin-top:10px;color:#ef4444;font-size:13px;"></p>`;
-      const opts = container.querySelector('#opts');
-      item.options.forEach((opt, i) => {
-        const b = document.createElement('button'); b.className = 'btn btn-sec'; b.style.textAlign = 'left'; b.textContent = opt;
-        b.onclick = () => { if (i === item.answer) markCompleted(item); else container.querySelector('#qMsg').textContent = '¡Ups! Prueba con otra opción 😄'; };
-        opts.appendChild(b);
-      });
-    }
-    function renderSimonGame(item, container) {
-      document.getElementById('modalSub').textContent = `Memoriza y repite la secuencia de ${item.length} colores`;
-      const colors = ['#ffd60a','#3b82f6','#22c55e','#ef4444']; let seq = Array.from({length:item.length}, () => Math.floor(Math.random()*4)); let userStep = 0; let playing = true;
-      container.innerHTML = `<p id="simonStatus" style="text-align:center;color:#ffd60a;font-size:13px;">Observa la secuencia...</p><div class="simon-grid" id="sg"></div><div style="text-align:center;"><button class="btn btn-sec" id="replaySimon">Ver secuencia otra vez</button></div>`;
-      const sg = container.querySelector('#sg'); const status = container.querySelector('#simonStatus');
-      const pads = colors.map((col, idx) => {
-        const p = document.createElement('div'); p.className = 'simon-pad'; p.style.background = col;
-        p.onclick = () => {
-          if (playing) return; flash(idx);
-          if (idx === seq[userStep]) { userStep++; if (userStep === seq.length) setTimeout(() => markCompleted(item), 300); }
-          else { status.textContent = '¡Fallaste el orden! Mira de nuevo...'; userStep = 0; playSeq(); }
-        };
-        sg.appendChild(p); return p;
-      });
-      function flash(idx) { pads[idx].classList.add('lit'); activeTimers.push(setTimeout(() => pads[idx].classList.remove('lit'), 350)); }
-      function playSeq() {
-        playing = true; userStep = 0; status.textContent = 'Observa la secuencia...';
-        seq.forEach((val, i) => {
-          activeTimers.push(setTimeout(() => { flash(val); if (i === seq.length - 1) activeTimers.push(setTimeout(() => { playing = false; status.textContent = '¡Tu turno! Repítela'; }, 450)); }, (i + 1) * 650));
-        });
-      }
-      container.querySelector('#replaySimon').onclick = () => { if (!playing) playSeq(); }; playSeq();
-    }
-    function renderWhacGame(item, container) {
-      document.getElementById('modalSub').textContent = `Atrapa ${item.target} murciélagos antes de que escapen`;
-      let score = 0; let activeHole = -1;
-      container.innerHTML = `<p id="whacScore" style="text-align:center;color:#ffd60a;font-weight:bold;">Atrapados: 0 / ${item.target}</p><div class="whac-grid" id="wg"></div>`;
-      const wg = container.querySelector('#wg'); const holes = [];
-      for (let i = 0; i < 9; i++) {
-        const h = document.createElement('div'); h.className = 'whac-hole';
-        h.onclick = () => {
-          if (i === activeHole) {
-            score++; activeHole = -1; h.textContent = '💥'; container.querySelector('#whacScore').textContent = `Atrapados: ${score} / ${item.target}`;
-            if (score >= item.target) { clearTimers(); setTimeout(() => markCompleted(item), 300); }
-          }
-        };
-        wg.appendChild(h); holes.push(h);
-      }
-      activeTimers.push(setInterval(() => { holes.forEach(h => h.textContent = ''); activeHole = Math.floor(Math.random() * 9); holes[activeHole].textContent = '🦇'; }, 750));
-    }
+
     function renderPinGame(item, container) {
       document.getElementById('modalSub').textContent = 'Descifra el PIN secreto de 3 dígitos distintos';
-      const digits = '0123456789'.split('').sort(() => Math.random() - 0.5).slice(0, 3).join('');
+      const digits = ['0','1','2','3','4','5','6','7','8','9'].sort(() => Math.random() - 0.5).slice(0, 3).join('');
       container.innerHTML = `<div style="text-align:center;"><input type="text" id="pinIn" maxlength="3" placeholder="123" style="width:110px;padding:10px;font-size:20px;letter-spacing:4px;text-align:center;border-radius:8px;border:2px solid #ffd60a;background:#0b0c10;color:#fff;"><button class="btn" id="pinBtn" style="margin-left:8px;">Abrir</button><div id="pinLog" style="margin-top:12px;font-size:13px;color:#e5e7eb;max-height:140px;overflow-y:auto;"></div></div>`;
-      const input = container.querySelector('#pinIn'); const log = container.querySelector('#pinLog');
+      const input = container.querySelector('#pinIn'), log = container.querySelector('#pinLog');
       container.querySelector('#pinBtn').onclick = () => {
         const g = input.value.trim(); if (g.length !== 3 || isNaN(g)) return;
         if (g === digits) { markCompleted(item); return; }
         let exact = 0, near = 0;
         for (let i = 0; i < 3; i++) { if (g[i] === digits[i]) exact++; else if (digits.includes(g[i])) near++; }
-        log.innerHTML = `<div>🔑 <b>${g}</b> → ${exact} en su sitio, ${near} en otra posición</div>` + log.innerHTML; input.value = '';
+        log.innerHTML = `<div>🔑 <b>${g}</b> → ${exact} en su sitio, ${near} en otra posición</div>` + log.innerHTML;
+        input.value = '';
       };
     }
+
     function renderRpsGame(item, container) {
-      document.getElementById('modalSub').textContent = 'Gana 2 rondas a la Batcomputadora';
-      let you = 0, cpu = 0; const choices = ['🪨 Piedra','📄 Papel','✂️ Tijera'];
-      container.innerHTML = `<p id="rpsScore" style="text-align:center;color:#ffd60a;margin-bottom:12px;">Leo 0 - 0 Batcomputadora</p><div class="rps-btns" id="rpsBtns"></div><p id="rpsRes" style="text-align:center;margin-top:12px;font-size:14px;"></p>`;
+      document.getElementById('modalSub').textContent = 'Gana 3 rondas a la Batcomputadora';
+      let you = 0, cpu = 0; const choices = ['🪨 Piedra', '📄 Papel', '✂️ Tijera'];
+      container.innerHTML = `<div style="text-align:center;"><span class="round-badge">META: 3 VICTORIAS</span></div><p id="rpsScore" style="text-align:center;color:#ffd60a;margin-bottom:12px;">Leo 0 - 0 Batcomputadora</p><div class="rps-btns" id="rpsBtns"></div><p id="rpsRes" style="text-align:center;margin-top:12px;font-size:14px;"></p>`;
       const btns = container.querySelector('#rpsBtns');
       choices.forEach((ch, i) => {
         const b = document.createElement('button'); b.className = 'btn btn-sec'; b.textContent = ch;
         b.onclick = () => {
           const c = Math.floor(Math.random() * 3); let res = '';
           if (i === c) res = `Empate (${choices[c]})`;
-          else if ((i===0&&c===2)||(i===1&&c===0)||(i===2&&c===1)) { you++; res = `¡Ganaste ronda! Ella sacó ${choices[c]}`; }
+          else if ((i === 0 && c === 2) || (i === 1 && c === 0) || (i === 2 && c === 1)) { you++; res = `¡Ganaste ronda! Ella sacó ${choices[c]}`; }
           else { cpu++; res = `Punto para ella (${choices[c]})`; }
           container.querySelector('#rpsScore').textContent = `Leo ${you} - ${cpu} Batcomputadora`;
           container.querySelector('#rpsRes').textContent = res;
-          if (you >= 2) setTimeout(() => markCompleted(item), 400);
-          if (cpu >= 2) { you = 0; cpu = 0; container.querySelector('#rpsRes').textContent += ' — ¡Se reinicia el marcador!'; }
+          if (you >= 3) setTimeout(() => markCompleted(item), 400);
+          if (cpu >= 3) { you = 0; cpu = 0; container.querySelector('#rpsRes').textContent += ' — ¡Se reinicia el marcador!'; }
         };
         btns.appendChild(b);
       });
     }
+
     function renderReflexGame(item, container) {
-      document.getElementById('modalSub').textContent = 'Pulsa el cuadro en cuanto se ponga AMARILLO BATMAN';
-      let state = 'wait', startTime = 0;
-      container.innerHTML = `<div id="refBox" style="height:150px;background:#ef4444;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;cursor:pointer;text-align:center;padding:12px;">ESPERA A QUE SE PONGA AMARILLO...</div>`;
-      const box = container.querySelector('#refBox');
+      let round = 1, state = 'wait', startTime = 0, times = [];
+      document.getElementById('modalSub').textContent = 'Pulsa en cuanto se ponga AMARILLO BATMAN (3 rondas)';
+      container.innerHTML = `<div style="text-align:center;"><span class="round-badge" id="refRound">RONDA 1 / 3</span></div><div id="refBox" style="height:150px;background:#ef4444;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;cursor:pointer;text-align:center;padding:12px;">ESPERA A QUE SE PONGA AMARILLO...</div>`;
+      const box = container.querySelector('#refBox'), badge = container.querySelector('#refRound');
       function startWait() {
-        state = 'wait'; box.style.background = '#ef4444'; box.style.color = '#fff'; box.textContent = 'ESPERA... 🛑';
-        activeTimers.push(setTimeout(() => { state = 'go'; startTime = Date.now(); box.style.background = '#ffd60a'; box.style.color = '#000'; box.textContent = '¡AHORA! ¡PULSA! 🦇⚡'; }, 1500 + Math.random() * 2500));
+        badge.textContent = `RONDA ${round} / 3`; state = 'wait'; box.style.background = '#ef4444'; box.style.color = '#fff'; box.textContent = 'ESPERA... 🛑';
+        activeTimers.push(setTimeout(() => { state = 'go'; startTime = Date.now(); box.style.background = '#ffd60a'; box.style.color = '#000'; box.textContent = '¡AHORA! ¡PULSA! 🦇⚡'; }, 1400 + Math.random() * 2400));
       }
       box.onclick = () => {
-        if (state === 'wait') { clearTimers(); box.textContent = '¡Muy pronto! Reiniciando...'; activeTimers.push(setTimeout(startWait, 900)); }
-        else if (state === 'go') { box.textContent = `¡${Date.now() - startTime} ms! ⚡`; setTimeout(() => markCompleted(item), 400); }
+        if (state === 'wait') { clearTimers(); box.textContent = '¡Te adelantaste! Reiniciando ronda...'; activeTimers.push(setTimeout(startWait, 900)); }
+        else if (state === 'go') {
+          state = 'pause'; const ms = Date.now() - startTime; times.push(ms);
+          if (round < 3) { box.textContent = `¡${ms} ms! ⚡ Prepárate para la siguiente...`; round++; activeTimers.push(setTimeout(startWait, 850)); }
+          else { const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length); box.textContent = `¡Completado! Media: ${avg} ms ⚡`; activeTimers.push(setTimeout(() => markCompleted(item), 550)); }
+        }
       };
       startWait();
     }
+
     function renderSeqGame(item, container) {
-      document.getElementById('modalSub').textContent = 'Pulsa los números en orden del 1 al 9';
-      let next = 1; const nums = '123456789'.split('').map(Number).sort(() => Math.random() - 0.5);
-      container.innerHTML = `<div class="seq-grid" id="sq"></div>`;
-      const sq = container.querySelector('#sq');
-      nums.forEach(n => {
-        const b = document.createElement('button'); b.className = 'seq-btn'; b.textContent = n;
-        b.onclick = () => { if (n === next) { b.classList.add('done'); next++; if (next > 9) setTimeout(() => markCompleted(item), 300); } };
-        sq.appendChild(b);
-      });
+      let lvlIdx = 0;
+      function startLevel() {
+        const maxNum = item.levels[lvlIdx], cols = maxNum <= 9 ? 3 : 4; let next = 1;
+        document.getElementById('modalSub').textContent = `Pulsa los números en orden del 1 al ${maxNum}`;
+        const nums = Array.from({ length: maxNum }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+        container.innerHTML = `<div style="text-align:center;"><span class="round-badge">NIVEL ${lvlIdx + 1} / ${item.levels.length} (1 al ${maxNum})</span></div><div class="seq-grid" id="sq" style="grid-template-columns: repeat(${cols}, 1fr);"></div>`;
+        const sq = container.querySelector('#sq');
+        nums.forEach(n => {
+          const b = document.createElement('button'); b.className = 'seq-btn'; b.textContent = n;
+          b.onclick = () => {
+            if (n === next) {
+              b.classList.add('done'); next++;
+              if (next > maxNum) { lvlIdx++; if (lvlIdx < item.levels.length) setTimeout(startLevel, 350); else setTimeout(() => markCompleted(item), 350); }
+            }
+          };
+          sq.appendChild(b);
+        });
+      }
+      startLevel();
     }
+
     renderGrid();
   </script>
 </body>
